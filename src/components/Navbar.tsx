@@ -47,7 +47,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <div>
               <div className="flex items-center gap-2">
                 <span className="font-bold text-sm sm:text-base tracking-tight text-white">
-                  Sistem e-PPT HSAAS
+                  Sistem e-PPT HSAAS v2
                 </span>
               </div>
               <p className="text-[10px] text-slate-400 hidden sm:block">

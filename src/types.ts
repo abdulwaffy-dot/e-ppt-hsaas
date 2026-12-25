@@ -1,5 +1,5 @@
 /**
- * HSAAS Procurement Management System (Sistem e-PPT HSAAS)
+ * HSAAS Procurement Management System (Sistem e-PPT HSAAS v2)
  * Type Definitions & Constants
  */
 

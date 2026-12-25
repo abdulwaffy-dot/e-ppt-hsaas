@@ -196,7 +196,7 @@ export const WhitelistLoginScreen: React.FC<WhitelistLoginScreenProps> = ({
             </div>
             <div className="text-left">
               <span className="block text-white font-bold text-base tracking-tight leading-tight">
-                Sistem e-PPT HSAAS
+                Sistem e-PPT HSAAS v2
               </span>
               <span className="block text-slate-300 text-[11px] font-medium leading-tight">
                 Hospital Sultan Abdul Aziz Shah • Universiti Putra Malaysia

@@ -211,7 +211,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
               UPM
             </div>
             <div>
-              <h2 className="text-xl font-bold tracking-tight">Sistem e-PPT HSAAS</h2>
+              <h2 className="text-xl font-bold tracking-tight">Sistem e-PPT HSAAS v2</h2>
               <p className="text-xs text-red-200 mt-0.5">
                 Kawalan Akses Senarai Putih (Whitelist Authentication)
               </p>

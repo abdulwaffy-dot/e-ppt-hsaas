@@ -38,7 +38,7 @@ export const CanvaPublishModal: React.FC<CanvaPublishModalProps> = ({
 
   const iframeCode = `<iframe 
   src="${currentAppUrl}" 
-  title="Sistem e-PPT HSAAS - Hospital Sultan Abdul Aziz Shah" 
+  title="Sistem e-PPT HSAAS v2 - Hospital Sultan Abdul Aziz Shah" 
   width="100%" 
   height="${iframeHeight}px" 
   style="border: none; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.15); width: 100%; min-height: ${iframeHeight}px;" 
@@ -46,13 +46,13 @@ export const CanvaPublishModal: React.FC<CanvaPublishModalProps> = ({
   loading="lazy">
 </iframe>`;
 
-  const canvaSdkCode = `<!-- Canva App Extension Code for Sistem e-PPT HSAAS -->
+  const canvaSdkCode = `<!-- Canva App Extension Code for Sistem e-PPT HSAAS v2 -->
 <!DOCTYPE html>
 <html lang="ms">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sistem e-PPT HSAAS Canva App</title>
+  <title>Sistem e-PPT HSAAS v2 Canva App</title>
   <script src="https://unpkg.com/@canva/app-sdk@latest/dist/index.js"></script>
   <style>
     body, html {
@@ -86,7 +86,7 @@ export const CanvaPublishModal: React.FC<CanvaPublishModalProps> = ({
     if (window.Canva && window.Canva.App) {
       window.Canva.App.init({
         onReady: () => {
-          console.log('Sistem e-PPT HSAAS successfully initialized in Canva.');
+          console.log('Sistem e-PPT HSAAS v2 successfully initialized in Canva.');
         }
       });
     }
@@ -95,7 +95,7 @@ export const CanvaPublishModal: React.FC<CanvaPublishModalProps> = ({
 </html>`;
 
   const canvaAppManifest = `{
-  "name": "Sistem e-PPT HSAAS",
+  "name": "Sistem e-PPT HSAAS v2",
   "description": "Hospital Sultan Abdul Aziz Shah Procurement Management System Widget for Canva",
   "version": "1.0.0",
   "entrypoint": "${currentAppUrl}",
@@ -166,7 +166,7 @@ export const CanvaPublishModal: React.FC<CanvaPublishModalProps> = ({
                 </span>
               </div>
               <p className="text-xs text-purple-100/80">
-                Embed Sistem e-PPT HSAAS directly into Canva Websites, Presentations & Canva Docs
+                Embed Sistem e-PPT HSAAS v2 directly into Canva Websites, Presentations & Canva Docs
               </p>
             </div>
           </div>
@@ -390,7 +390,7 @@ export const CanvaPublishModal: React.FC<CanvaPublishModalProps> = ({
                     Complete Single-File System (<code className="font-mono text-[11px] bg-slate-100 px-1 py-0.5 rounded text-emerald-700">canva-complete-eppt.html</code>)
                   </h3>
                   <p className="text-xs text-slate-500">
-                    Standalone HTML + React + Tailwind file containing all logic (A to Z) for Sistem e-PPT HSAAS.
+                    Standalone HTML + React + Tailwind file containing all logic (A to Z) for Sistem e-PPT HSAAS v2.
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
@@ -531,7 +531,7 @@ export const CanvaPublishModal: React.FC<CanvaPublishModalProps> = ({
         <div className="bg-slate-50 px-6 py-4 border-t border-slate-200 flex items-center justify-between">
           <span className="text-xs text-slate-500 font-medium flex items-center gap-1">
             <Sparkles className="w-3.5 h-3.5 text-purple-600" />
-            Sistem e-PPT HSAAS - Ready for Canva publishing
+            Sistem e-PPT HSAAS v2 - Ready for Canva publishing
           </span>
 
           <button

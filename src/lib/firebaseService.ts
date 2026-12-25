@@ -14,7 +14,7 @@ import {
   onAuthStateChanged,
   User as FirebaseUser
 } from 'firebase/auth';
-import { db, auth } from './firebase';
+import { db, auth, OperationType, handleFirestoreError, logFirestoreError } from './firebase';
 import { ProcurementApplication, AnnualBudgets, LoginRecord, UserProfile, DeletionAuditLog, WhitelistUser } from '../types';
 import { INITIAL_APPLICATIONS, INITIAL_ANNUAL_BUDGETS, INITIAL_LOGIN_LOGS } from '../data/mockData';
 
@@ -103,7 +103,7 @@ export function subscribeToApplications(onUpdate: (apps: ProcurementApplication[
       }
     },
     (error) => {
-      console.error('Firestore applications subscription error:', error);
+      logFirestoreError(error, OperationType.LIST, 'applications');
       const local = localStorage.getItem('upm_eppt_applications');
       if (local) {
         try { onUpdate(JSON.parse(local)); } catch { onUpdate([]); }
@@ -129,8 +129,7 @@ export async function clearAllApplicationsFromFirestore() {
       console.log('Successfully cleared all applications from Firestore');
     }
   } catch (err) {
-    console.error('Failed to clear all applications from Firestore:', err);
-    throw err;
+    handleFirestoreError(err, OperationType.DELETE, 'applications');
   }
 }
 
@@ -141,8 +140,7 @@ export async function saveApplicationToFirestore(app: ProcurementApplication) {
     await setDoc(docRef, cleanData, { merge: true });
     console.log('Successfully saved application to Firestore cloud:', app.id, app.status);
   } catch (err) {
-    console.error('Failed to save application to Firestore:', err);
-    throw err;
+    handleFirestoreError(err, OperationType.WRITE, `applications/${app.id}`);
   }
 }
 
@@ -152,8 +150,7 @@ export async function deleteApplicationFromFirestore(id: string) {
     await deleteDoc(docRef);
     console.log('Successfully deleted application from Firestore:', id);
   } catch (err) {
-    console.error('Failed to delete application from Firestore:', err);
-    throw err;
+    handleFirestoreError(err, OperationType.DELETE, `applications/${id}`);
   }
 }
 
@@ -167,8 +164,7 @@ export async function batchDeleteApplicationsFromFirestore(ids: string[]) {
     await batch.commit();
     console.log(`Successfully batch deleted ${ids.length} applications from Firestore`);
   } catch (err) {
-    console.error('Failed to batch delete applications from Firestore:', err);
-    throw err;
+    handleFirestoreError(err, OperationType.DELETE, 'applications');
   }
 }
 
@@ -191,7 +187,7 @@ export function subscribeToAnnualBudgets(onUpdate: (budgets: AnnualBudgets) => v
       }
     },
     (error) => {
-      console.error('Firestore budgets subscription error:', error);
+      logFirestoreError(error, OperationType.GET, 'annual_budgets/main');
       onUpdate(INITIAL_ANNUAL_BUDGETS);
     }
   );
@@ -204,7 +200,7 @@ async function seedAnnualBudgets() {
     const budgetDocRef = doc(db, 'annual_budgets', 'main');
     await setDoc(budgetDocRef, { budgets: sanitizeForFirestore(INITIAL_ANNUAL_BUDGETS) });
   } catch (err) {
-    console.warn('Failed to seed annual budgets:', err);
+    logFirestoreError(err, OperationType.WRITE, 'annual_budgets/main');
   }
 }
 
@@ -214,8 +210,7 @@ export async function saveAnnualBudgetsToFirestore(budgets: AnnualBudgets) {
     await setDoc(budgetDocRef, { budgets: sanitizeForFirestore(budgets) }, { merge: true });
     console.log('Successfully saved annual budgets to Firestore');
   } catch (err) {
-    console.error('Failed to save annual budgets to Firestore:', err);
-    throw err;
+    handleFirestoreError(err, OperationType.WRITE, 'annual_budgets/main');
   }
 }
 
@@ -240,7 +235,7 @@ export function subscribeToLoginLogs(onUpdate: (logs: LoginRecord[]) => void) {
       }
     },
     (error) => {
-      console.error('Firestore login logs error:', error);
+      logFirestoreError(error, OperationType.LIST, 'login_logs');
       onUpdate(INITIAL_LOGIN_LOGS);
     }
   );
@@ -261,7 +256,7 @@ async function seedLoginLogs() {
       await batch.commit();
     }
   } catch (err) {
-    console.warn('Failed to seed login logs:', err);
+    logFirestoreError(err, OperationType.WRITE, 'login_logs');
   }
 }
 
@@ -270,7 +265,7 @@ export async function addLoginLogToFirestore(record: LoginRecord) {
     const docRef = doc(db, 'login_logs', record.id);
     await setDoc(docRef, sanitizeForFirestore(record));
   } catch (err) {
-    console.error('Failed to add login log to Firestore:', err);
+    logFirestoreError(err, OperationType.WRITE, `login_logs/${record.id}`);
   }
 }
 
@@ -283,7 +278,7 @@ export async function saveUserProfileToFirestore(user: UserProfile) {
     const docRef = doc(db, 'user_profiles', docId);
     await setDoc(docRef, sanitizeForFirestore(user), { merge: true });
   } catch (err) {
-    console.error('Failed to save user profile to Firestore:', err);
+    logFirestoreError(err, OperationType.WRITE, `user_profiles/${user.email.replace(/[^a-zA-Z0-9]/g, '_')}`);
   }
 }
 
@@ -304,7 +299,7 @@ export function subscribeToAuditLogs(onUpdate: (logs: DeletionAuditLog[]) => voi
       onUpdate(logsList);
     },
     (error) => {
-      console.error('Firestore audit logs subscription error:', error);
+      logFirestoreError(error, OperationType.LIST, 'audit_logs');
     }
   );
 
@@ -317,7 +312,7 @@ export async function addAuditLogToFirestore(record: DeletionAuditLog) {
     await setDoc(docRef, sanitizeForFirestore(record));
     console.log('Successfully added deletion audit log to Firestore:', record.id, record.applicationRef.referenceNo);
   } catch (err) {
-    console.error('Failed to add audit log to Firestore:', err);
+    logFirestoreError(err, OperationType.WRITE, `audit_logs/${record.id}`);
   }
 }
 
@@ -332,7 +327,7 @@ export async function clearAuditLogsFromFirestore() {
       console.log('Successfully cleared audit logs from Firestore');
     }
   } catch (err) {
-    console.error('Failed to clear audit logs from Firestore:', err);
+    logFirestoreError(err, OperationType.DELETE, 'audit_logs');
   }
 }
 
@@ -356,7 +351,7 @@ export function subscribeToWhitelistUsers(onUpdate: (users: WhitelistUser[]) => 
       }
     },
     (error) => {
-      console.error('Firestore whitelist users subscription error:', error);
+      logFirestoreError(error, OperationType.LIST, 'whitelist_users');
     }
   );
 
@@ -369,7 +364,7 @@ export async function saveWhitelistUserToFirestore(user: WhitelistUser) {
     await setDoc(docRef, sanitizeForFirestore(user), { merge: true });
     console.log('Successfully saved whitelist user to Firestore:', user.email);
   } catch (err) {
-    console.error('Failed to save whitelist user to Firestore:', err);
+    logFirestoreError(err, OperationType.WRITE, `whitelist_users/${user.id}`);
   }
 }
 
@@ -379,7 +374,7 @@ export async function deleteWhitelistUserFromFirestore(userId: string) {
     await deleteDoc(docRef);
     console.log('Successfully deleted whitelist user from Firestore:', userId);
   } catch (err) {
-    console.error('Failed to delete whitelist user from Firestore:', err);
+    logFirestoreError(err, OperationType.DELETE, `whitelist_users/${userId}`);
   }
 }
 
@@ -405,6 +400,6 @@ export async function seedInitialWhitelistUsersToFirestore(users: WhitelistUser[
       }
     }
   } catch (err) {
-    console.warn('Could not seed initial whitelist users to Firestore:', err);
+    logFirestoreError(err, OperationType.WRITE, 'whitelist_users');
   }
 }

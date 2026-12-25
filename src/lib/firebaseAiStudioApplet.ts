@@ -1,26 +1,28 @@
 /**
  * ============================================================================
- * WEB APP (TOP): ai-studio-applet-webapp
- * appId: 1:601316082203:web:fbed712280b67a18b6eebe
+ * WEB APP: ai-studio-applet-webapp (Kept Separate — matches firebase-applet-config.json)
+ * appId: 1:601316082203:web:5afdf633653842f7b6eebe
  * ============================================================================
  * Completely separate Firebase Web App module for "ai-studio-applet-webapp".
  * Uses a dedicated named Firebase app instance so it never mixes with
- * "e-ppt hsaas" (src/lib/firebaseEpptHsaas.ts).
+ * "e-ppt hsaas" (src/lib/firebaseEpptHsaas.ts, appId
+ * 1:601316082203:web:fbed712280b67a18b6eebe).
  */
 
 import { initializeApp, getApps, getApp, FirebaseApp } from 'firebase/app';
 import { getAnalytics, isSupported, Analytics } from 'firebase/analytics';
+import firebaseAppletConfig from '../../firebase-applet-config.json';
 
 export const AI_STUDIO_APPLET_WEBAPP_NAME = 'ai-studio-applet-webapp';
 
 export const aiStudioAppletFirebaseConfig = {
-  apiKey: 'AIzaSyAlo_mkXx8gp-7B9UrlLIb0KnL3pokgzyk',
-  authDomain: 'e-ppt-hsaas.firebaseapp.com',
-  projectId: 'e-ppt-hsaas',
-  storageBucket: 'e-ppt-hsaas.firebasestorage.app',
-  messagingSenderId: '601316082203',
-  appId: '1:601316082203:web:fbed712280b67a18b6eebe',
-  measurementId: 'G-SX3Z4P76KS',
+  apiKey: firebaseAppletConfig.apiKey,
+  authDomain: firebaseAppletConfig.authDomain,
+  projectId: firebaseAppletConfig.projectId,
+  storageBucket: firebaseAppletConfig.storageBucket,
+  messagingSenderId: firebaseAppletConfig.messagingSenderId,
+  appId: firebaseAppletConfig.appId,
+  measurementId: firebaseAppletConfig.measurementId || 'G-SX3Z4P76KS',
 };
 
 const existingAiStudioAppletApp = getApps().find(

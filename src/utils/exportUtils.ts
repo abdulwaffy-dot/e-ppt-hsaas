@@ -1,7 +1,7 @@
 import ExcelJS from 'exceljs';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
-import { ProcurementApplication, AnnualBudgets } from '../types';
+import { ProcurementApplication, AnnualBudgets, PROCUREMENT_METHODS } from '../types';
 
 interface ExportOptions {
   applications: ProcurementApplication[];
@@ -34,7 +34,7 @@ export async function exportHQReportToExcel({
   sheet1.views = [{ showGridLines: true }];
 
   // Title Block
-  sheet1.mergeCells('A1:I1');
+  sheet1.mergeCells('A1:M1');
   const titleCell = sheet1.getCell('A1');
   titleCell.value = 'UNIVERSITI PUTRA MALAYSIA (UPM) - e-PPT PROCUREMENT REPORT';
   titleCell.font = { name: 'Arial', size: 14, bold: true, color: { argb: 'FFFFFF' } };
@@ -47,7 +47,7 @@ export async function exportHQReportToExcel({
   sheet1.getRow(1).height = 32;
 
   // Metadata block
-  sheet1.mergeCells('A2:I2');
+  sheet1.mergeCells('A2:M2');
   const metaCell = sheet1.getCell('A2');
   metaCell.value = `Export Date: ${new Date().toLocaleString()} | Filter Year: ${yearFilter} | Department: ${deptFilter} | Status: ${statusFilter}`;
   metaCell.font = { name: 'Arial', size: 9, italic: true, color: { argb: '475569' } };
@@ -62,6 +62,7 @@ export async function exportHQReportToExcel({
     'Year',
     'Department',
     'Project / Item Title',
+    'Procurement Method',
     'Category',
     'Applicant Name',
     'Original Cost (RM)',
@@ -91,18 +92,21 @@ export async function exportHQReportToExcel({
   });
 
   // Data Rows
+  let totalOriginalCost = 0;
   let totalCost = 0;
   let totalApprovedCost = 0;
 
   applications.forEach((app, idx) => {
-    totalCost += app.estimatedCost;
-    if (app.status === 'Approved') {
-      totalApprovedCost += app.estimatedCost;
-    }
-
     const origCost = app.originalEstimatedCost ?? app.estimatedCost;
     const revCost = app.estimatedCost;
     const diff = revCost - origCost;
+
+    totalOriginalCost += origCost;
+    totalCost += revCost;
+    if (app.status === 'Approved') {
+      totalApprovedCost += revCost;
+    }
+
     const adjStatus =
       app.isAmountAdjusted || Math.abs(diff) > 0.01
         ? diff < 0
@@ -110,11 +114,15 @@ export async function exportHQReportToExcel({
           : `Dinaikkan (+RM ${diff.toLocaleString()})`
         : 'Tiada Perubahan';
 
+    const methodLabel =
+      PROCUREMENT_METHODS[app.procurementMethod]?.name || app.procurementMethod || '-';
+
     const row = sheet1.addRow([
       app.referenceNo,
       app.year,
       app.department,
       app.title,
+      methodLabel,
       app.expenditureCategoryName || app.expenditureCategoryCode || '-',
       app.applicantName,
       origCost,
@@ -132,14 +140,19 @@ export async function exportHQReportToExcel({
       cell.font = { name: 'Arial', size: 9 };
       cell.alignment = { vertical: 'middle' };
 
+      // Center Procurement Method
+      if (colNumber === 5) {
+        cell.alignment = { vertical: 'middle', horizontal: 'center' };
+      }
+
       // Number formatting for Original, Revised, Diff Cost
-      if (colNumber === 7 || colNumber === 8 || colNumber === 9) {
+      if (colNumber === 8 || colNumber === 9 || colNumber === 10) {
         cell.numFmt = '"RM "#,##0.00';
         cell.alignment = { vertical: 'middle', horizontal: 'right' };
       }
 
       // Status styling
-      if (colNumber === 11) {
+      if (colNumber === 12) {
         cell.alignment = { vertical: 'middle', horizontal: 'center' };
         if (app.status === 'Approved') {
           cell.font = { name: 'Arial', size: 9, bold: true, color: { argb: '065F46' } }; // Dark green
@@ -176,8 +189,12 @@ export async function exportHQReportToExcel({
     '',
     'SUM OF ESTIMATED COSTS',
     '',
+    '',
     'Total / Approved:',
+    totalOriginalCost,
     totalCost,
+    totalCost - totalOriginalCost,
+    '',
     `RM ${totalApprovedCost.toLocaleString()} Approved`,
     '',
   ]);
@@ -190,21 +207,26 @@ export async function exportHQReportToExcel({
       pattern: 'solid',
       fgColor: { argb: 'E2E8F0' },
     };
-    if (colNumber === 7) {
+    if (colNumber === 8 || colNumber === 9 || colNumber === 10) {
       cell.numFmt = '"RM "#,##0.00';
+      cell.alignment = { vertical: 'middle', horizontal: 'right' };
     }
   });
 
   // Column Widths
   sheet1.columns = [
-    { width: 16 }, // Ref No
+    { width: 18 }, // Ref No
     { width: 8 },  // Year
     { width: 28 }, // Dept
     { width: 35 }, // Title
-    { width: 22 }, // Category
-    { width: 22 }, // Applicant
-    { width: 18 }, // Cost
-    { width: 14 }, // Status
+    { width: 22 }, // Procurement Method
+    { width: 26 }, // Category
+    { width: 24 }, // Applicant
+    { width: 18 }, // Original Cost
+    { width: 18 }, // Revised Cost
+    { width: 18 }, // Difference
+    { width: 24 }, // Adjustment Status
+    { width: 18 }, // Status
     { width: 40 }, // Justification
   ];
 

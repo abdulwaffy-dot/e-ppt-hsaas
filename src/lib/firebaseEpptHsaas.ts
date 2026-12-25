@@ -1,17 +1,22 @@
 /**
  * ============================================================================
- * WEB APP (BOTTOM): e-ppt hsaas
- * appId: 1:601316082203:web:5afdf633653842f7b6eebe
+ * WEB APP: e-ppt hsaas (Active App — matches Firebase Console screenshot)
+ * appId: 1:601316082203:web:fbed712280b67a18b6eebe
  * ============================================================================
  * Completely separate Firebase Web App module for "e-ppt hsaas".
- * Uses firebase-applet-config.json and a dedicated named Firebase app instance
- * so it never mixes with "ai-studio-applet-webapp"
- * (src/lib/firebaseAiStudioApplet.ts).
+ * Uses a dedicated named Firebase app instance so it never mixes with
+ * "ai-studio-applet-webapp" (src/lib/firebaseAiStudioApplet.ts, appId
+ * 1:601316082203:web:5afdf633653842f7b6eebe).
  *
- * Authorized Netlify production domains (configured in Firebase Console ->
- * Authentication -> Settings -> Authorized domains):
- *   - e-ppt.netlify.app
- *   - enchanting-cendol-d56056.netlify.app
+ * Connected Firestore database:
+ *   - projectId: e-ppt-hsaas
+ *   - databaseId: ai-studio-sistemeppthsaas-52b038c5-f4ae-446e-ab80-bb937d76aca8
+ *
+ * Authorized hosting domains (Firebase Auth -> Settings -> Authorized domains):
+ *   - e-ppt-hsaas.web.app (Default)
+ *   - e-ppt-hsaas.firebaseapp.com (Default)
+ *   - e-ppt.netlify.app (Custom)
+ *   - enchanting-cendol-d56056.netlify.app (Custom)
  */
 
 import { initializeApp, getApps, getApp, FirebaseApp } from 'firebase/app';
@@ -21,10 +26,21 @@ import { getAnalytics, isSupported, Analytics } from 'firebase/analytics';
 import firebaseAppletConfig from '../../firebase-applet-config.json';
 
 export const EPPT_HSAAS_WEBAPP_NAME = 'e-ppt-hsaas';
+export const EPPT_HSAAS_APP_ID = '1:601316082203:web:fbed712280b67a18b6eebe';
+
+export const AUTHORIZED_FIREBASE_HOSTING_DOMAINS = [
+  'e-ppt-hsaas.web.app',
+  'e-ppt-hsaas.firebaseapp.com',
+] as const;
 
 export const AUTHORIZED_NETLIFY_DOMAINS = [
   'e-ppt.netlify.app',
   'enchanting-cendol-d56056.netlify.app',
+] as const;
+
+export const AUTHORIZED_HOSTING_DOMAINS = [
+  ...AUTHORIZED_FIREBASE_HOSTING_DOMAINS,
+  ...AUTHORIZED_NETLIFY_DOMAINS,
 ] as const;
 
 export const epptHsaasFirebaseConfig = {
@@ -33,7 +49,7 @@ export const epptHsaasFirebaseConfig = {
   projectId: firebaseAppletConfig.projectId,
   storageBucket: firebaseAppletConfig.storageBucket,
   messagingSenderId: firebaseAppletConfig.messagingSenderId,
-  appId: firebaseAppletConfig.appId,
+  appId: EPPT_HSAAS_APP_ID,
   measurementId: firebaseAppletConfig.measurementId || 'G-SX3Z4P76KS',
 };
 
